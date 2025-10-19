@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wonder Land City Roleplay - FiveM Server</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a6bff;
+            --secondary-color: #ff4a4a;
+            --dark-bg: #0a0e27;
+            --light-text: #ffffff;
+            --accent-color: #00ffcc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        .navbar {
+            background-color: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--accent-color) !important;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+
+        .nav-link {
+            color: var(--light-text) !important;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-color) !important;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background-color: var(--accent-color);
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* Hero Section with Background Slideshow */
+        .hero-section {
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slideshow-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 14, 39, 0.8), rgba(10, 14, 39, 0.4));
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .server-logo {
+            max-width: 500px;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 204, 0.5));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+            background: linear-gradient(90deg, #ff4a4a, #4a6bff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ff4a4a, 0 0 20px #ff4a4a; }
+            to { text-shadow: 0 0 10px #4a6bff, 0 0 20px #4a6bff; }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: var(--light-text);
+        }
+
+        .btn-custom {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            margin: 10px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(74, 107, 255, 0.4);
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(74, 107, 255, 0.6);
+        }
+
+        .btn-secondary-custom {
+            background: linear-gradient(90deg, var(--secondary-color), #ff7e7e);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 74, 74, 0.4);
+        }
+
+        .btn-secondary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 74, 74, 0.6);
+        }
+
+        /* Section Styles */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+            color: var(--light-text);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 4px;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        /* About Us Section */
+        .about-section {
+            background-color: rgba(10, 14, 39, 0.9);
+        }
+
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .about-image img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Rules Section with Color Fades */
+        .rules-section {
+            background: linear-gradient(135deg, rgba(74, 107, 255, 0.1), rgba(255, 74, 74, 0.1));
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rules-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                rgba(74, 107, 255, 0.1) 0%, 
+                rgba(255, 74, 74, 0.1) 50%, 
+                rgba(74, 107, 255, 0.1) 100%);
+            animation: colorFade 10s infinite;
+            z-index: -1;
+        }
+
+        @keyframes colorFade {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+
+        .rule-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-color);
+            transition: all 0.3s ease;
+        }
+
+        .rule-card:hover {
+            transform: translateX(10px);
+            background-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .rule-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        /* Staff Section */
+        .staff-section {
+            background-color: rgba(10, 14, 39, 0.9);
+        }
+
+        .staff-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .staff-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .staff-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+        }
+
+        .staff-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .staff-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--light-text);
+        }
+
+        .staff-role {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .role-owner {
+            background: linear-gradient(90deg, #ff4a4a, #ff7e7e);
+            color: white;
+        }
+
+        .role-admin {
+            background: linear-gradient(90deg, #4a6bff, #7e9aff);
+            color: white;
+        }
+
+        .role-mod {
+            background: linear-gradient(90deg, #00ffcc, #7effff);
+            color: var(--dark-bg);
+        }
+
+        /* Join Section */
+        .join-section {
+            background: linear-gradient(135deg, rgba(74, 107, 255, 0.2), rgba(255, 74, 74, 0.2));
+        }
+
+        .join-content {
+            text-align: center;
+        }
+
+        .server-info {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 30px;
+            display: inline-block;
+        }
+
+        .server-ip {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+
+        .copy-btn {
+            background-color: var(--accent-color);
+            color: var(--dark-bg);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background-color: #ff0000;
+            transform: translateY(-3px);
+        }
+
+        /* Contact Section */
+        .contact-section {
+            background-color: rgba(10, 14, 39, 0.9);
+        }
+
+        .contact-form {
+            max-width: 700px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 30px;
+        }
+
+        .form-control, .form-select {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--light-text);
+            border-radius: 5px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(0, 255, 204, 0.25);
+            color: var(--light-text);
+        }
+
+        .form-label {
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        /* Official Website Section */
+        .official-section {
+            background: linear-gradient(135deg, rgba(74, 107, 255, 0.1), rgba(255, 74, 74, 0.1));
+        }
+
+        .steps-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .step-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 30px;
+            width: 300px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border-radius: 50%;
+            text-align: center;
+            line-height: 50px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            background-color: rgba(10, 14, 39, 0.95);
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        .social-links {
+            margin-bottom: 20px;
+        }
+
+        .social-links a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            margin: 0 10px;
+            color: var(--light-text);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background-color: var(--accent-color);
+            color: var(--dark-bg);
+            transform: translateY(-5px);
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        .toast {
+            background-color: rgba(10, 14, 39, 0.9);
+            color: var(--light-text);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            border-left: 4px solid #ff0000;
+        }
+
+        .toast-error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .toast-icon {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .about-content {
+                flex-direction: column;
+            }
+            
+            .steps-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Wonder Land City RP</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#rules">Rules</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#staff">Staff</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#join">Join Server</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#official">Official Website</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Background Slideshow -->
+    <section id="home" class="hero-section">
+        <div class="slideshow-container">
+            <div class="slide active" style="background-image: url('https://z-cdn-media.chatglm.cn/files/8bdf20a1-7540-4926-80d5-894e66417b7b_thumb-1920-563020.jpg?auth_key=1792419733-c1d8e9ef0dde4b9d9a10ef269a7a3d0d-0-f2c692d5883e1034322483a24b0bf33e')"></div>
+            <div class="slide" style="background-image: url('https://z-cdn-media.chatglm.cn/files/f617d2b3-9358-4ff5-a9fe-aa76c09df376_gta-v-poster-4k-m7-1920x1080.jpg?auth_key=1792419733-a46c6a55c0ce444081ead34cc6807b66-0-dcf6ec23fd14bf565e558aeeacbcb1d8')"></div>
+            <div class="slide" style="background-image: url('https://z-cdn-media.chatglm.cn/files/ea1f28d6-fa41-49a8-b99c-76c769785ebe_grand-theft-auto-v-famous-characters-collage-cj3uj8xmz8lhqcmc.jpg?auth_key=1792419733-c21571f139624c2c901ee504f9404222-0-8294df8efac2ad00ca84472ea661d931')"></div>
+            <div class="overlay"></div>
+        </div>
+        <div class="hero-content">
+            <img src="https://z-cdn-media.chatglm.cn/files/8cdc7df0-2ee4-4ba7-93d7-31307f56e037_New%20Project.png?auth_key=1792419733-2313c5b5cbee48a6bd7e51cc23052178-0-9ffaeb36acabe01fa0cd2ef3a3a69ded" alt="Wonder Land City RP" class="server-logo">
+            <h1 class="hero-title">Wonder Land City Roleplay</h1>
+            <p class="hero-subtitle">Experience the Ultimate FiveM Roleplay Adventure</p>
+            <a href="#join" class="btn btn-custom btn-primary-custom">Join Now</a>
+            <a href="#about" class="btn btn-custom btn-secondary-custom">Learn More</a>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" class="section about-section">
+        <div class="container">
+            <h2 class="section-title">About Us</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Welcome to Wonder Land City Roleplay, where your imagination becomes reality in the world of FiveM. We are a dedicated community of roleplayers who strive to create an immersive and realistic experience for all our players.</p>
+                    <p>Our server offers a unique blend of custom scripts, detailed roleplay scenarios, and a friendly community that welcomes both newcomers and experienced roleplayers. Whether you want to be a law enforcement officer, a criminal mastermind, a business owner, or just a regular citizen, Wonder Land City has a place for you.</p>
+                    <p>Join us today and start writing your own story in the vibrant world of Wonder Land City!</p>
+                </div>
+                <div class="about-image">
+                    <img src="https://z-cdn-media.chatglm.cn/files/8bdf20a1-7540-4926-80d5-894e66417b7b_thumb-1920-563020.jpg?auth_key=1792419733-b7e6b1e8e73f4c48a1fdbae6fa3a1d7d-0-0a00a54fb0d32174b1ad33358fd106a4" alt="Gameplay Screenshot">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rules Section -->
+    <section id="rules" class="section rules-section">
+        <div class="container">
+            <h2 class="section-title">Server Rules</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="rule-card">
+                        <span class="rule-number">1</span>
+                        <h4>No RDM (Random Deathmatch)</h4>
+                        <p>Killing other players without a valid roleplay reason is strictly prohibited.</p>
+                    </div>
+                    <div class="rule-card">
+                        <span class="rule-number">2</span>
+                        <h4>No VDM (Vehicle Deathmatch)</h4>
+                        <p>Using vehicles to kill other players without a valid roleplay reason is not allowed.</p>
+                    </div>
+                    <div class="rule-card">
+                        <span class="rule-number">3</span>
+                        <h4>Respect All Players</h4>
+                        <p>Treat all players with respect, regardless of their roleplay character or status.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="rule-card">
+                        <span class="rule-number">4</span>
+                        <h4>No Metagaming</h4>
+                        <p>Using out-of-character information to influence your in-character actions is prohibited.</p>
+                    </div>
+                    <div class="rule-card">
+                        <span class="rule-number">5</span>
+                        <h4>Stay In Character</h4>
+                        <p>Maintain your roleplay character at all times unless in designated out-of-character areas.</p>
+                    </div>
+                    <div class="rule-card">
+                        <span class="rule-number">6</span>
+                        <h4>Follow Staff Instructions</h4>
+                        <p>Always follow instructions from server staff members. They are here to help maintain a positive environment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Staff Section -->
+    <section id="staff" class="section staff-section">
+        <div class="container">
+            <h2 class="section-title">Our Staff Team</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="staff-card">
+                        <div class="staff-avatar">
+                            <img src="https://z-cdn-media.chatglm.cn/files/688e1bd1-7182-4dec-b0f6-7b9ffd35982a_devil.jpg?auth_key=1792419733-63d1674dd77146f3b2b4b86869cdc2fc-0-6e8db1251e3612e94e02ca679d1d294a" alt="Devil">
+                        </div>
+                        <h3 class="staff-name">Devil</h3>
+                        <span class="staff-role role-owner">Owner</span>
+                        <p>The founder and visionary behind Wonder Land City RP. Devil ensures the server runs smoothly and implements new features to enhance the roleplay experience.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="staff-card">
+                        <div class="staff-avatar">
+                            <img src="https://picsum.photos/seed/admin/120/120.jpg" alt="Red">
+                        </div>
+                        <h3 class="staff-name">Red</h3>
+                        <span class="staff-role role-admin">Admin</span>
+                        <p>Red handles day-to-day server management, resolves disputes, and assists players with any issues they may encounter.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="staff-card">
+                        <div class="staff-avatar">
+                            <img src="https://picsum.photos/seed/mod/120/120.jpg" alt="Rage">
+                        </div>
+                        <h3 class="staff-name">Rage</h3>
+                        <span class="staff-role role-mod">Moderator</span>
+                        <p>Rage ensures all players follow the server rules and helps newcomers get started with their roleplay journey.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Join Server Section -->
+    <section id="join" class="section join-section">
+        <div class="container">
+            <h2 class="section-title">Join Our Server</h2>
+            <div class="join-content">
+                <p>Ready to start your adventure in Wonder Land City? Connect to our server using the details below:</p>
+                <div class="server-info">
+                    <div class="server-ip">Server IP: connect.wonderlandrp.com</div>
+                    <button class="copy-btn" onclick="copyServerIP()">Copy IP</button>
+                </div>
+                <p class="mt-4">Don't have FiveM yet? <a href="https://fivem.net/" target="_blank" style="color: var(--accent-color);">Download it here</a> and join thousands of players in the ultimate roleplay experience!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Us Section -->
+    <section id="contact" class="section contact-section">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <p class="text-center mb-5">Have questions or need assistance? Fill out the form below and our team will get back to you soon!</p>
+            <form class="contact-form" id="contactForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="name" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Your Email</label>
+                            <input type="email" class="form-control" id="email" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="subject" class="form-label">Subject</label>
+                    <select class="form-select" id="subject" required>
+                        <option value="" selected disabled>Select a subject</option>
+                        <option value="general">General Inquiry</option>
+                        <option value="report">Report a Player</option>
+                        <option value="ban">Ban Appeal</option>
+                        <option value="staff">Staff Application</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label">Message</label>
+                    <textarea class="form-control" id="message" rows="5" required></textarea>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="btn btn-custom btn-primary-custom">Send Message</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Official Website Section -->
+    <section id="official" class="section official-section">
+        <div class="container">
+            <h2 class="section-title">How to Make This Your Official Website</h2>
+            <p class="text-center mb-5">Follow these steps to make this website the official site for your FiveM server:</p>
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Register a Domain</h4>
+                    <p>Purchase a domain name that represents your server, such as wonderlandrp.com</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Web Hosting</h4>
+                    <p>Choose a reliable web hosting service to host your website files</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Upload Files</h4>
+                    <p>Upload the website files to your hosting server using FTP or cPanel</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h4>Configure DNS</h4>
+                    <p>Point your domain to your hosting server by configuring DNS settings</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">5</div>
+                    <h4>Update Server Info</h4>
+                    <p>Add your website URL to your FiveM server configuration and server description</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">6</div>
+                    <h4>Promote</h4>
+                    <p>Share your new website with your community and on FiveM listing sites</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="#"><i class="fab fa-discord"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-twitch"></i></a>
+            </div>
+            <p>&copy; 2023 Wonder Land City Roleplay. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Background Slideshow
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        // Change slide every 5 seconds
+        setInterval(nextSlide, 5000);
+
+        // Copy Server IP Function
+        function copyServerIP() {
+            const serverIP = "connect.wonderlandrp.com";
+            navigator.clipboard.writeText(serverIP).then(() => {
+                showToast("Server IP copied to clipboard!", "success");
+            }).catch(err => {
+                showToast("Failed to copy server IP", "error");
+            });
+        }
+
+        // Toast Notification Function
+        function showToast(message, type) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas ${icon}"></i>
+                </div>
+                <div class="toast-message">${message}</div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            // Remove toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toastContainer.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Contact Form Submission with Discord Webhook
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+            
+            // Replace with your actual Discord webhook URL
+            const discordWebhookURL = "https://discord.com/api/webhooks/YOUR_WEBHOOK_ID/YOUR_WEBHOOK_TOKEN";
+            
+            const embed = {
+                title: "New Contact Form Submission",
+                color: 5814783, // Blue color
+                fields: [
+                    {
+                        name: "Name",
+                        value: name,
+                        inline: true
+                    },
+                    {
+                        name: "Email",
+                        value: email,
+                        inline: true
+                    },
+                    {
+                        name: "Subject",
+                        value: subject,
+                        inline: false
+                    },
+                    {
+                        name: "Message",
+                        value: message,
+                        inline: false
+                    }
+                ],
+                timestamp: new Date().toISOString()
+            };
+            
+            const payload = {
+                embeds: [embed]
+            };
+            
+            fetch(discordWebhookURL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                if (response.ok) {
+                    showToast("Your message has been sent successfully!", "success");
+                    document.getElementById('contactForm').reset();
+                } else {
+                    showToast("Failed to send message. Please try again later.", "error");
+                }
+            })
+            .catch(error => {
+                showToast("An error occurred. Please try again later.", "error");
+                console.error('Error:', error);
+            });
+        });
+
+        // Smooth Scrolling for Navigation Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 70,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Navbar Background on Scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.backgroundColor = 'rgba(10, 14, 39, 0.95)';
+            } else {
+                navbar.style.backgroundColor = 'rgba(10, 14, 39, 0.8)';
+            }
+        });
+    </script>
+</body>
+</html>
